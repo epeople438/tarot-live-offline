@@ -1,0 +1,17 @@
+.DS_Store
+**/.DS_Store
+
+.env
+.env.*
+*.log
+
+__pycache__/
+*.pyc
+
+.codex/
+.idea/
+.vscode/
+
+node_modules/
+dist/
+build/

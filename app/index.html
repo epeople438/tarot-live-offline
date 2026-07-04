@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>塔罗直播抽牌</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10100f;
+      --panel: #191817;
+      --panel-2: #24211d;
+      --line: rgba(235, 200, 122, 0.28);
+      --gold: #f0c979;
+      --gold-2: #b98b42;
+      --ink: #f8efd8;
+      --muted: #b8aa91;
+      --green: #5d9a76;
+      --blue: #5d8fc2;
+      --red: #d06d5f;
+      --shadow: rgba(0, 0, 0, 0.42);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(240, 201, 121, 0.05), transparent 28%, transparent 72%, rgba(93, 154, 118, 0.05)),
+        radial-gradient(circle at 50% 0%, rgba(240, 201, 121, 0.12), transparent 34%),
+        var(--bg);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #2b2721, #1d1b18);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 10px 24px var(--shadow);
+    }
+
+    button:hover {
+      border-color: rgba(240, 201, 121, 0.72);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #d9af5a, #8d6226);
+      border-color: rgba(255, 235, 174, 0.55);
+      color: #1f1609;
+      font-weight: 800;
+    }
+
+    button.ghost {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      gap: 18px;
+      height: 100vh;
+      padding: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(25, 24, 23, 0.94);
+      box-shadow: 0 20px 50px var(--shadow);
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .deck-count {
+      min-width: 58px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--gold);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #11100f;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input,
+    select {
+      height: 42px;
+      padding: 0 12px;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .button-grid .wide {
+      grid-column: 1 / -1;
+    }
+
+    .reading-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .reading-toolbar button {
+      min-height: 38px;
+      box-shadow: none;
+    }
+
+    .ai-status {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+    }
+
+    .reading {
+      flex: 1 1 210px;
+      min-height: 190px;
+      margin-top: 14px;
+      padding-right: 4px;
+      overflow: auto;
+    }
+
+    .reading h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .reading p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .reading-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .reading-summary,
+    .ai-reading {
+      margin-bottom: 10px;
+      padding: 11px 12px;
+      border: 1px solid rgba(93, 143, 194, 0.28);
+      border-radius: 8px;
+      background: rgba(93, 143, 194, 0.08);
+      color: #efe4cc;
+      line-height: 1.58;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .ai-reading {
+      border-color: rgba(240, 201, 121, 0.34);
+      background: rgba(240, 201, 121, 0.08);
+    }
+
+    .reading-item {
+      padding: 10px;
+      border: 1px solid rgba(235, 200, 122, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .reading-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    .reading-item span {
+      color: #dfd2b8;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(35, 35, 32, 0.84), rgba(15, 15, 14, 0.96));
+      background-size: 44px 44px, 44px 44px, auto;
+      box-shadow: 0 20px 50px var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      padding: 18px 22px 0;
+    }
+
+    .stage-title {
+      min-width: 0;
+    }
+
+    .stage-title .viewer {
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .stage-title .question {
+      margin-top: 7px;
+      color: #eee0c3;
+      font-size: 22px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      align-self: start;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .card-zone {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      min-height: 0;
+      padding: 16px 22px 12px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(var(--slot-count), minmax(120px, 1fr));
+      gap: clamp(14px, 2.4vw, 32px);
+      width: min(100%, calc(var(--slot-count) * 270px + (var(--slot-count) - 1) * 32px));
+      align-items: center;
+      justify-items: center;
+    }
+
+    .slot {
+      display: grid;
+      width: min(100%, 258px);
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .position {
+      height: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .card-button {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 7;
+      min-height: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.46);
+      perspective: 1200px;
+      overflow: visible;
+      transition: filter 260ms ease, transform 260ms ease;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 520ms cubic-bezier(.2, .72, .18, 1);
+    }
+
+    .card-button::after {
+      content: "";
+      position: absolute;
+      inset: -9px;
+      border-radius: 16px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(240, 201, 121, 0.32), transparent 62%);
+      filter: blur(4px);
+      transition: opacity 260ms ease;
+    }
+
+    .card-button.revealed .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-button.revealed {
+      filter: saturate(1.08) brightness(1.04);
+    }
+
+    .card-button.revealed::after {
+      animation: revealAura 880ms ease-out;
+    }
+
+    .slot.dealt {
+      animation: dealIn 760ms cubic-bezier(.16, .78, .26, 1) both;
+      animation-delay: calc(var(--slot-index) * 115ms);
+    }
+
+    .effect-star .slot.dealt .card-button {
+      animation: starSettle 920ms cubic-bezier(.18, .74, .2, 1) both;
+      animation-delay: calc(var(--slot-index) * 115ms);
+    }
+
+    .effect-spin .slot.dealt .card-button {
+      animation: spinDeal 860ms cubic-bezier(.16, .78, .26, 1) both;
+      animation-delay: calc(var(--slot-index) * 115ms);
+    }
+
+    .effect-riffle .slot.dealt .card-button {
+      animation: riffleDeal 680ms cubic-bezier(.2, .72, .22, 1) both;
+      animation-delay: calc(var(--slot-index) * 105ms);
+    }
+
+    .effect-star .card-button.revealed .card-inner {
+      transition-duration: 720ms;
+      transition-timing-function: cubic-bezier(.16, .85, .2, 1);
+    }
+
+    .effect-spin .card-button.revealed .card-inner {
+      transition-duration: 780ms;
+      transition-timing-function: cubic-bezier(.2, .8, .18, 1);
+    }
+
+    .effect-riffle .card-button.revealed .card-inner {
+      transition-duration: 430ms;
+      transition-timing-function: cubic-bezier(.18, .92, .28, 1.18);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      overflow: hidden;
+      background: #080807;
+    }
+
+    .card-face img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .front {
+      transform: rotateY(180deg);
+    }
+
+    .card-name {
+      min-height: 28px;
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 22px 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 6px 9px;
+      border: 1px solid rgba(235, 200, 122, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      color: #dac9aa;
+    }
+
+    .stage.focus .controls {
+      display: none;
+    }
+
+    @keyframes dealIn {
+      from {
+        opacity: 0;
+        transform: translateY(92px) scale(0.86);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes starSettle {
+      0% {
+        transform: translateY(-48px) rotateZ(calc(-12deg + var(--slot-index) * 8deg));
+        filter: brightness(1.24);
+      }
+      62% {
+        transform: translateY(8px) rotateZ(calc(2deg - var(--slot-index) * 1deg));
+      }
+      100% {
+        transform: translateY(0) rotateZ(0);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes spinDeal {
+      from {
+        transform: translateX(calc((1 - var(--slot-index)) * 70px)) rotateZ(calc(-18deg + var(--slot-index) * 18deg)) scale(0.92);
+      }
+      to {
+        transform: translateX(0) rotateZ(0) scale(1);
+      }
+    }
+
+    @keyframes riffleDeal {
+      0% {
+        transform: translateY(34px) rotateZ(calc(9deg - var(--slot-index) * 7deg));
+      }
+      38% {
+        transform: translateY(-10px) rotateZ(calc(-5deg + var(--slot-index) * 3deg));
+      }
+      100% {
+        transform: translateY(0) rotateZ(0);
+      }
+    }
+
+    @keyframes revealAura {
+      0% {
+        opacity: 0;
+        transform: scale(0.88);
+      }
+      42% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.08);
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .stage {
+        min-height: 680px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        gap: 12px;
+        padding: 10px;
+      }
+
+      .stage-header {
+        grid-template-columns: 1fr;
+        padding: 14px 14px 0;
+      }
+
+      .stage-title .question {
+        font-size: 18px;
+      }
+
+      .status {
+        justify-self: start;
+      }
+
+      .card-zone {
+        padding: 12px 10px;
+      }
+
+      .cards {
+        grid-template-columns: repeat(var(--slot-count), minmax(82px, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+
+      .slot {
+        width: 100%;
+        gap: 8px;
+      }
+
+      .position {
+        font-size: 12px;
+      }
+
+      .card-name {
+        font-size: 14px;
+      }
+
+      .stage-footer {
+        padding: 0 14px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="controls">
+      <div class="brand">
+        <h1>塔罗直播抽牌</h1>
+        <div class="deck-count" id="deckCount">78</div>
+      </div>
+
+      <div class="field">
+        <label for="viewerInput">观众</label>
+        <input id="viewerInput" autocomplete="off" placeholder="直播间昵称" />
+      </div>
+
+      <div class="field">
+        <label for="questionInput">问题</label>
+        <textarea id="questionInput" placeholder="这次想问什么？"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="spreadSelect">牌阵</label>
+        <select id="spreadSelect">
+          <option value="one">单张指引</option>
+          <option value="three" selected>三张牌阵</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="effectSelect">动效</label>
+        <select id="effectSelect">
+          <option value="random" selected>随机动效</option>
+          <option value="star">星光入场</option>
+          <option value="spin">旋转发牌</option>
+          <option value="riffle">轻弹洗牌</option>
+        </select>
+      </div>
+
+      <div class="button-grid">
+        <button class="primary wide" id="drawBtn">抽牌</button>
+        <button id="revealBtn">翻开</button>
+        <button id="shuffleBtn">洗牌</button>
+        <button class="ghost wide" id="resetBtn">清场</button>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="useNamedImages" checked />
+        使用带中文名卡图
+      </label>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="useAiReading" checked />
+        离线详细解读
+      </label>
+
+      <div class="reading">
+        <h2>解读</h2>
+        <div class="reading-toolbar">
+          <button id="aiReadingBtn" type="button">换一种说法</button>
+          <span class="ai-status" id="aiStatus">离线解读</span>
+        </div>
+        <p id="emptyReading">抽牌后会在这里显示通俗解读。</p>
+        <div id="readingSummary"></div>
+        <div id="aiReading"></div>
+        <div class="reading-list" id="readingList"></div>
+      </div>
+    </section>
+
+    <section class="stage">
+      <header class="stage-header">
+        <div class="stage-title">
+          <div class="viewer" id="viewerLabel">等待观众</div>
+          <div class="question" id="questionLabel">选择牌阵后抽牌</div>
+        </div>
+        <div class="status" id="statusLabel">牌库已就绪</div>
+      </header>
+
+      <div class="card-zone">
+        <div class="cards" id="cards" style="--slot-count: 3"></div>
+      </div>
+
+      <footer class="stage-footer">
+        <div class="badge-row" id="spreadBadges"></div>
+        <div id="drawStamp"></div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const ASSET_ROOT = "../assets/tarot/cards";
+    const MAJOR = [
+      ["major_00_fool", "愚者", "新开始、冒险、信任直觉"],
+      ["major_01_magician", "魔术师", "行动力、资源整合、显化"],
+      ["major_02_high_priestess", "女祭司", "直觉、秘密、内在答案"],
+      ["major_03_empress", "皇后", "滋养、创造、丰盛"],
+      ["major_04_emperor", "皇帝", "秩序、责任、边界"],
+      ["major_05_hierophant", "教皇", "传统、学习、规则"],
+      ["major_06_lovers", "恋人", "关系、选择、价值观一致"],
+      ["major_07_chariot", "战车", "推进、控制、胜利"],
+      ["major_08_strength", "力量", "温柔的力量、耐心、勇气"],
+      ["major_09_hermit", "隐士", "独处、反思、寻找方向"],
+      ["major_10_wheel_of_fortune", "命运之轮", "变化、周期、机会"],
+      ["major_11_justice", "正义", "公平、因果、清晰判断"],
+      ["major_12_hanged_man", "倒吊人", "暂停、换角度、放下控制"],
+      ["major_13_death", "死神", "结束、转化、更新"],
+      ["major_14_temperance", "节制", "调和、恢复、适度"],
+      ["major_15_devil", "恶魔", "执念、诱惑、看见束缚"],
+      ["major_16_tower", "高塔", "突变、破旧立新、真相显现"],
+      ["major_17_star", "星星", "希望、疗愈、信念"],
+      ["major_18_moon", "月亮", "迷雾、情绪、潜意识"],
+      ["major_19_sun", "太阳", "清晰、快乐、正向能量"],
+      ["major_20_judgement", "审判", "觉醒、召唤、重新评估"],
+      ["major_21_world", "世界", "完成、整合、阶段成果"]
+    ];
+
+    const SUITS = {
+      wands: ["权杖", "行动、热情、事业推进"],
+      cups: ["圣杯", "情绪、关系、感受连接"],
+      swords: ["宝剑", "想法、沟通、判断取舍"],
+      pentacles: ["星币", "现实、资源、金钱与稳定"]
+    };
+
+    const RANKS = [
+      ["01", "ace", "王牌", "机会开启，能量刚刚出现"],
+      ["02", "two", "二", "选择、平衡、关系中的互动"],
+      ["03", "three", "三", "发展、协作、初步成形"],
+      ["04", "four", "四", "稳定、安全感，也可能停滞"],
+      ["05", "five", "五", "摩擦、挑战、需要调整"],
+      ["06", "six", "六", "恢复、支持、阶段性顺流"],
+      ["07", "seven", "七", "评估、坚持、策略选择"],
+      ["08", "eight", "八", "推进、练习、持续投入"],
+      ["09", "nine", "九", "接近完成，关注个人状态"],
+      ["10", "ten", "十", "结果、累积、一个周期的重量"],
+      ["11", "page", "侍从", "学习、消息、初学者心态"],
+      ["12", "knight", "骑士", "执行、移动、带着目标前进"],
+      ["13", "queen", "王后", "成熟接纳、滋养与内在掌控"],
+      ["14", "king", "国王", "掌控、稳定输出、承担责任"]
+    ];
+
+    const SPREADS = {
+      one: ["当前指引"],
+      three: ["过去", "现在", "建议"]
+    };
+
+    const EFFECTS = ["star", "spin", "riffle"];
+    const READING_LIBRARY_URL = "../data/tarot_reading_library.json";
+
+    const MAJOR_GUIDE = {
+      major_00_fool: ["新的可能正在出现，但还没有完全确定形状。", "先小步尝试，不要一上来就把自己绑死。"],
+      major_01_magician: ["你手里其实有资源，关键是把想法落到行动。", "把最能立刻推进的一件事先做出来。"],
+      major_02_high_priestess: ["答案不全在表面，直觉和没说出口的信息很重要。", "先观察，不急着表态，留意细节。"],
+      major_03_empress: ["事情有成长空间，需要耐心滋养。", "把重心放在照顾关系、体验和长期价值上。"],
+      major_04_emperor: ["局面需要规则、边界和稳定的负责人。", "明确底线、分工和时间表。"],
+      major_05_hierophant: ["传统经验、专业建议或既有规则会影响结果。", "先按成熟方法走，再考虑创新。"],
+      major_06_lovers: ["核心是选择，也是在确认彼此价值观是否一致。", "不要只看感觉，要看长期是否合拍。"],
+      major_07_chariot: ["能推进，但需要控制节奏和方向。", "目标明确后就不要反复摇摆。"],
+      major_08_strength: ["真正的力量不是硬顶，而是稳住情绪慢慢处理。", "用温和但坚定的方式沟通。"],
+      major_09_hermit: ["现在需要独处思考，把外界声音降下来。", "先问清楚自己真正要什么。"],
+      major_10_wheel_of_fortune: ["局面在变化，机会和不确定性同时存在。", "保持弹性，抓住已经出现的窗口。"],
+      major_11_justice: ["结果会受事实、规则和因果影响。", "把证据、责任和利弊讲清楚。"],
+      major_12_hanged_man: ["短暂停住不是坏事，换个角度会看到新答案。", "先放下必须立刻控制结果的念头。"],
+      major_13_death: ["某个旧阶段需要结束，之后才有空间更新。", "该断开的就断开，别拖成消耗。"],
+      major_14_temperance: ["重点是调和，不适合极端处理。", "慢慢修复，把双方或多个目标重新配平。"],
+      major_15_devil: ["有执念、依赖或诱惑在牵着你走。", "先承认自己被什么困住，再谈选择。"],
+      major_16_tower: ["旧结构可能被打破，真相会突然显现。", "不要急着粉饰，先处理最真实的问题。"],
+      major_17_star: ["这是恢复信心和重新看见希望的牌。", "给自己一点时间，做能带来疗愈的小事。"],
+      major_18_moon: ["情绪、误解或信息不清会放大不安。", "先不要脑补结论，等信息更清楚。"],
+      major_19_sun: ["局面会更明朗，能量偏正向。", "大胆表达，让事情摊在阳光下。"],
+      major_20_judgement: ["这是重新评估和做决定的时刻。", "听见内心真正的召唤后，就该更新选择。"],
+      major_21_world: ["一个阶段正在完成，有整合成果的机会。", "收尾、复盘，然后进入下一轮。"]
+    };
+
+    const SUIT_GUIDE = {
+      wands: ["行动和热情", "先动起来，别让想法一直停在脑内。"],
+      cups: ["感受和关系", "先照顾情绪，再谈下一步。"],
+      swords: ["想法和沟通", "把话说清楚，别让猜测替代事实。"],
+      pentacles: ["现实和资源", "看预算、时间、身体状态和可执行性。"]
+    };
+
+    const RANK_GUIDE = {
+      ace: ["刚出现的机会", "适合开始，但还需要后续投入。"],
+      two: ["两个方向之间的平衡", "先比较利弊，再做选择。"],
+      three: ["事情开始成形", "适合找人协作或把计划摊开。"],
+      four: ["稳定和安全感", "稳定是好事，但也要避免停滞。"],
+      five: ["摩擦和挑战", "问题不一定大，但需要调整方式。"],
+      six: ["恢复和支持", "接受帮助，事情会顺一些。"],
+      seven: ["评估和坚持", "别盲冲，先确认策略对不对。"],
+      eight: ["持续推进", "靠练习、重复和执行见效果。"],
+      nine: ["接近完成前的个人状态", "照顾好自己，别在最后阶段耗空。"],
+      ten: ["一个周期的结果", "看清累积带来的收获和负担。"],
+      page: ["学习和消息", "用新手心态处理，不必假装都懂。"],
+      knight: ["行动和移动", "推进很重要，但别只顾速度。"],
+      queen: ["成熟接纳", "先稳住内在，再影响外部。"],
+      king: ["掌控和责任", "拿出成熟方案，承担该承担的部分。"]
+    };
+
+    const QUESTION_TYPES = [
+      ["感情", ["感情", "复合", "喜欢", "爱", "关系", "对象", "前任", "婚", "暧昧"]],
+      ["事业", ["工作", "事业", "同事", "老板", "跳槽", "面试", "项目", "合作", "客户"]],
+      ["金钱", ["钱", "财", "收入", "投资", "副业", "买", "卖", "价格"]],
+      ["健康", ["健康", "身体", "病", "恢复", "睡眠", "焦虑", "压力", "状态", "体检"]],
+      ["朋友", ["朋友", "友情", "闺蜜", "兄弟", "社交", "圈子", "人际"]],
+      ["亲人家属", ["家人", "亲人", "父母", "孩子", "亲戚", "家庭", "家属"]],
+      ["学习", ["学习", "考试", "申请", "课程", "论文", "学校"]],
+      ["个人状态", ["状态", "焦虑", "选择", "未来", "方向", "健康", "心情"]]
+    ];
+
+    const deck = [
+      ...MAJOR.map(([id, zh, keywords]) => ({ id, zh, keywords, group: "大阿卡那" })),
+      ...Object.entries(SUITS).flatMap(([suit, [suitName, suitTheme]]) =>
+        RANKS.map(([num, slug, rankName, rankTheme]) => ({
+          id: `${suit}_${num}_${slug}`,
+          zh: `${suitName}${rankName}`,
+          keywords: `${suitTheme}；${rankTheme}`,
+          group: suitName
+        }))
+      )
+    ];
+
+    const state = {
+      pool: [...deck],
+      current: [],
+      revealed: new Set(),
+      spread: "three",
+      useNamed: true,
+      effect: "random",
+      activeEffect: "star",
+      useAi: true,
+      aiText: "",
+      aiLoading: false,
+      aiRequestedKey: "",
+      readingLibrary: null,
+      readingVariant: 0
+    };
+
+    const els = {
+      cards: document.getElementById("cards"),
+      deckCount: document.getElementById("deckCount"),
+      viewerInput: document.getElementById("viewerInput"),
+      questionInput: document.getElementById("questionInput"),
+      spreadSelect: document.getElementById("spreadSelect"),
+      effectSelect: document.getElementById("effectSelect"),
+      drawBtn: document.getElementById("drawBtn"),
+      revealBtn: document.getElementById("revealBtn"),
+      shuffleBtn: document.getElementById("shuffleBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      useNamedImages: document.getElementById("useNamedImages"),
+      useAiReading: document.getElementById("useAiReading"),
+      aiReadingBtn: document.getElementById("aiReadingBtn"),
+      aiStatus: document.getElementById("aiStatus"),
+      viewerLabel: document.getElementById("viewerLabel"),
+      questionLabel: document.getElementById("questionLabel"),
+      statusLabel: document.getElementById("statusLabel"),
+      readingSummary: document.getElementById("readingSummary"),
+      aiReading: document.getElementById("aiReading"),
+      readingList: document.getElementById("readingList"),
+      emptyReading: document.getElementById("emptyReading"),
+      spreadBadges: document.getElementById("spreadBadges"),
+      drawStamp: document.getElementById("drawStamp")
+    };
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function imageFor(card, front = true) {
+      if (!front) return `${ASSET_ROOT}/named_zh/card-back.png`;
+      const folder = state.useNamed ? "named_zh" : "final";
+      return `${ASSET_ROOT}/${folder}/${card.id}.png`;
+    }
+
+    function syncLabels() {
+      const viewer = els.viewerInput.value.trim();
+      const question = els.questionInput.value.trim();
+      els.viewerLabel.textContent = viewer ? `给 ${viewer}` : "等待观众";
+      els.questionLabel.textContent = question || (state.current.length ? "本轮抽牌结果" : "选择牌阵后抽牌");
+      els.deckCount.textContent = String(state.pool.length);
+    }
+
+    function render() {
+      const positions = SPREADS[state.spread];
+      els.cards.style.setProperty("--slot-count", String(positions.length));
+      els.cards.className = `cards effect-${state.activeEffect}`;
+      els.cards.innerHTML = "";
+      els.spreadBadges.innerHTML = "";
+
+      positions.forEach((position, index) => {
+        const card = state.current[index];
+        const slot = document.createElement("div");
+        slot.className = `slot ${card ? "dealt" : ""}`;
+        slot.style.setProperty("--slot-index", String(index));
+
+        const positionEl = document.createElement("div");
+        positionEl.className = "position";
+        positionEl.textContent = position;
+
+        const button = document.createElement("button");
+        button.className = `card-button ${card && state.revealed.has(index) ? "revealed" : ""}`;
+        button.type = "button";
+        button.disabled = !card;
+        button.addEventListener("click", () => reveal(index));
+
+        const inner = document.createElement("div");
+        inner.className = "card-inner";
+
+        const back = document.createElement("div");
+        back.className = "card-face back";
+        back.innerHTML = `<img alt="牌背" src="${imageFor(null, false)}">`;
+
+        const front = document.createElement("div");
+        front.className = "card-face front";
+        front.innerHTML = card ? `<img alt="${card.zh}" src="${imageFor(card, true)}">` : `<img alt="牌背" src="${imageFor(null, false)}">`;
+
+        inner.append(back, front);
+        button.append(inner);
+
+        const name = document.createElement("div");
+        name.className = "card-name";
+        name.textContent = card && state.revealed.has(index) ? card.zh : "";
+
+        slot.append(positionEl, button, name);
+        els.cards.append(slot);
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.textContent = position;
+        els.spreadBadges.append(badge);
+      });
+
+      renderReading();
+      syncLabels();
+    }
+
+    function renderReading() {
+      els.readingList.innerHTML = "";
+      els.readingSummary.innerHTML = "";
+      els.aiReading.innerHTML = "";
+      const visible = state.current
+        .map((card, index) => ({ card, index }))
+        .filter(item => item.card && state.revealed.has(item.index));
+
+      els.emptyReading.style.display = visible.length ? "none" : "block";
+      els.aiReadingBtn.disabled = !visible.length || state.aiLoading;
+      els.aiStatus.textContent = state.aiLoading ? "生成中" : (state.aiText ? "详细解读" : "离线解读");
+
+      if (visible.length) {
+        const summary = document.createElement("div");
+        summary.className = "reading-summary";
+        summary.textContent = buildLocalSummary(visible);
+        els.readingSummary.append(summary);
+      }
+
+      if (state.aiText) {
+        const ai = document.createElement("div");
+        ai.className = "ai-reading";
+        ai.textContent = state.aiText;
+        els.aiReading.append(ai);
+      }
+
+      visible.forEach(({ card, index }) => {
+        const item = document.createElement("div");
+        item.className = "reading-item";
+        const detail = document.createElement("span");
+        detail.textContent = buildCardReading(card, SPREADS[state.spread][index]);
+        item.innerHTML = `<strong>${SPREADS[state.spread][index]}：${card.zh}</strong>`;
+        item.append(detail);
+        els.readingList.append(item);
+      });
+
+    }
+
+    function detectQuestionType() {
+      const question = els.questionInput.value.trim();
+      const libraryTypes = state.readingLibrary?.questionTypes || [];
+      const foundLibraryType = libraryTypes.find(type => type.keywords?.some(word => question.includes(word)));
+      if (foundLibraryType) return foundLibraryType.id;
+
+      const found = QUESTION_TYPES.find(([, words]) => words.some(word => question.includes(word)));
+      if (!found) return state.readingLibrary?.defaultType || "general";
+
+      const legacyMap = {
+        "感情": "love",
+        "事业": "career",
+        "金钱": "money",
+        "健康": "health",
+        "朋友": "friends",
+        "亲人家属": "family",
+        "学习": "study",
+        "个人状态": "general"
+      };
+      return legacyMap[found[0]] || "general";
+    }
+
+    function currentQuestionType() {
+      const id = detectQuestionType();
+      const libraryTypes = state.readingLibrary?.questionTypes || [];
+      return libraryTypes.find(type => type.id === id) || {
+        id,
+        label: id === "general" ? "综合" : id,
+        lens: "重点看当前状态、真正卡住的点和下一步最稳的行动。",
+        avoid: "不要急着要一个绝对答案，先看清楚问题真正在哪里。",
+        action: "建议先做一件能降低不确定性的小事。"
+      };
+    }
+
+    function positionVoice(position) {
+      return state.readingLibrary?.positionVoices?.[position] || "它提示的是这一位置上最需要被看见的重点。";
+    }
+
+    function buildLocalSummary(visible) {
+      const question = els.questionInput.value.trim();
+      const type = currentQuestionType();
+      const names = visible.map(({ card }) => card.zh).join("、");
+      const first = question
+        ? `围绕“${question}”，这组牌的重点不是给一个绝对答案，而是看清现在最该处理的地方。`
+        : "这组牌更像一张当前状态图：先看你处在什么能量里，再看下一步怎么走。";
+      const positions = visible.map(({ card, index }) => `${SPREADS[state.spread][index]}是${card.zh}`).join("，");
+      return `${first}\n\n简单说：${positions}。牌面集中在“${names}”，适合从${type.label}角度理解：${type.lens}${type.avoid ? ` ${type.avoid}` : ""}`;
+    }
+
+    function buildCardReading(card, position) {
+      const type = currentQuestionType();
+      const libraryMajor = state.readingLibrary?.majorCards?.[card.id];
+      const major = libraryMajor ? [libraryMajor.simple, libraryMajor.advice] : MAJOR_GUIDE[card.id];
+      if (major) {
+        const core = libraryMajor?.core ? `核心牌义是${libraryMajor.core}` : `${card.group}｜${card.keywords}。`;
+        const caution = libraryMajor?.caution ? `提醒：${libraryMajor.caution}` : "";
+        return `${core}${positionVoice(position)}放在“${position}”，它是在说：${major[0]}用在${type.label}问题上，可以理解成：先别急着问结果，先看这件事正在把你推向什么改变。建议：${major[1]}${caution ? ` ${caution}` : ""}`;
+      }
+
+      const suitId = card.id.split("_")[0];
+      const rank = card.id.split("_")[2];
+      const librarySuit = state.readingLibrary?.suits?.[suitId];
+      const libraryRank = state.readingLibrary?.ranks?.[rank];
+      const [fallbackSuitArea, fallbackSuitAdvice] = SUIT_GUIDE[suitId] || ["现实主题", "先把可执行的一步找出来。"];
+      const [fallbackRankMeaning, fallbackRankAdvice] = RANK_GUIDE[rank] || ["阶段提示", "用清楚、简单的动作推进。"];
+      const suitArea = librarySuit?.area || fallbackSuitArea;
+      const suitAdvice = librarySuit?.advice || fallbackSuitAdvice;
+      const rankMeaning = libraryRank?.stage || fallbackRankMeaning;
+      const rankAdvice = libraryRank?.advice || fallbackRankAdvice;
+      const typeHint = librarySuit?.typeHints?.[type.id] || "";
+      const simple = libraryRank?.simple || "这件事需要你少一点猜测，多一点可执行动作。";
+      return `${card.group}｜${card.keywords}。${positionVoice(position)}放在“${position}”，它把焦点放在${suitArea}，同时提示${rankMeaning}。${typeHint} 用简单话说：${simple}建议：${suitAdvice}${rankAdvice}`;
+    }
+
+    function buildOfflineNarrative(visible) {
+      const type = currentQuestionType();
+      const question = els.questionInput.value.trim();
+      const opener = question
+        ? `这次问题是“${question}”。从${type.label}角度看，这组牌最想说的是：先别急着把结果定死，先看清楚局面里哪一部分最需要被处理。`
+        : `这是一组偏${type.label}视角的解读。它不是在给绝对预言，而是在帮你把当前状态拆清楚。`;
+      const cardLines = visible.map(({ card, index }) => {
+        const position = SPREADS[state.spread][index];
+        return `${position}的${card.zh}：${buildCardReading(card, position)}`;
+      });
+      const closer = state.readingLibrary?.summaryClosers?.[type.id] || type.action;
+      const variants = [
+        `${opener}\n\n${cardLines.join("\n\n")}\n\n最后建议：${type.action} ${closer}`,
+        `${opener}\n\n如果用更简单的话说，${visible.map(({ card, index }) => `${SPREADS[state.spread][index]}的${card.zh}`).join("，")}。${closer}\n\n逐张看：\n${cardLines.join("\n\n")}\n\n下一步：${type.action}`,
+        `这组牌的重点可以先抓三个词：状态、卡点、行动。\n\n${cardLines.join("\n\n")}\n\n总结：${closer} ${type.action}`
+      ];
+      return variants[state.readingVariant % variants.length];
+    }
+
+    function makeReadingKey() {
+      return JSON.stringify({
+        question: els.questionInput.value.trim(),
+        spread: state.spread,
+        cards: state.current.map((card, index) => `${SPREADS[state.spread][index]}:${card.id}`)
+      });
+    }
+
+    async function requestAiReading(force) {
+      if (!state.current.length || !state.revealed.size || state.aiLoading) return;
+      const visible = state.current
+        .map((card, index) => ({ card, index }))
+        .filter(item => item.card && state.revealed.has(item.index));
+      if (!visible.length) return;
+
+      const key = makeReadingKey();
+      if (!force && state.aiRequestedKey === key) return;
+      state.aiRequestedKey = key;
+      state.aiLoading = true;
+      state.aiText = force ? "" : state.aiText;
+      renderReading();
+
+      window.setTimeout(() => {
+        if (force) state.readingVariant += 1;
+        state.aiText = buildOfflineNarrative(visible);
+        els.statusLabel.textContent = "离线解读完成";
+        state.aiLoading = false;
+        renderReading();
+      }, 120);
+    }
+
+    function drawCards() {
+      const count = SPREADS[state.spread].length;
+      if (state.pool.length < count) {
+        state.pool = shuffle(deck);
+      }
+      state.pool = shuffle(state.pool);
+      state.current = state.pool.slice(0, count);
+      state.pool = state.pool.slice(count);
+      state.revealed.clear();
+      state.activeEffect = state.effect === "random" ? EFFECTS[Math.floor(Math.random() * EFFECTS.length)] : state.effect;
+      state.aiText = "";
+      state.aiRequestedKey = "";
+      els.statusLabel.textContent = "等待翻牌";
+      els.drawStamp.textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+      render();
+    }
+
+    function reveal(index) {
+      if (!state.current[index]) return;
+      state.revealed.add(index);
+      const completed = state.revealed.size === state.current.length;
+      els.statusLabel.textContent = completed ? "本轮完成" : "翻牌中";
+      render();
+      if (completed && state.useAi) requestAiReading(false);
+    }
+
+    function revealAll() {
+      state.current.forEach((_, index) => state.revealed.add(index));
+      els.statusLabel.textContent = state.current.length ? "本轮完成" : "牌库已就绪";
+      render();
+      if (state.current.length && state.useAi) requestAiReading(false);
+    }
+
+    function resetTable() {
+      state.current = [];
+      state.revealed.clear();
+      state.aiText = "";
+      state.aiRequestedKey = "";
+      els.statusLabel.textContent = "牌库已就绪";
+      els.drawStamp.textContent = "";
+      render();
+    }
+
+    function reshuffle() {
+      state.pool = shuffle(deck);
+      state.current = [];
+      state.revealed.clear();
+      state.activeEffect = state.effect === "random" ? EFFECTS[Math.floor(Math.random() * EFFECTS.length)] : state.effect;
+      state.aiText = "";
+      state.aiRequestedKey = "";
+      els.statusLabel.textContent = "已洗牌";
+      els.drawStamp.textContent = "";
+      render();
+    }
+
+    async function loadReadingLibrary() {
+      try {
+        const response = await fetch(READING_LIBRARY_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        state.readingLibrary = await response.json();
+        els.aiStatus.textContent = "离线库已载入";
+      } catch (error) {
+        state.readingLibrary = null;
+        els.aiStatus.textContent = "内置解读";
+      }
+    }
+
+    async function init() {
+      await loadReadingLibrary();
+      reshuffle();
+    }
+
+    els.drawBtn.addEventListener("click", drawCards);
+    els.revealBtn.addEventListener("click", revealAll);
+    els.shuffleBtn.addEventListener("click", reshuffle);
+    els.resetBtn.addEventListener("click", resetTable);
+    els.aiReadingBtn.addEventListener("click", () => requestAiReading(true));
+    els.viewerInput.addEventListener("input", syncLabels);
+    els.questionInput.addEventListener("input", () => {
+      state.aiText = "";
+      state.aiRequestedKey = "";
+      syncLabels();
+      renderReading();
+    });
+    els.spreadSelect.addEventListener("change", event => {
+      state.spread = event.target.value;
+      resetTable();
+    });
+    els.effectSelect.addEventListener("change", event => {
+      state.effect = event.target.value;
+      state.activeEffect = state.effect === "random" ? EFFECTS[Math.floor(Math.random() * EFFECTS.length)] : state.effect;
+      render();
+    });
+    els.useNamedImages.addEventListener("change", event => {
+      state.useNamed = event.target.checked;
+      render();
+    });
+    els.useAiReading.addEventListener("change", event => {
+      state.useAi = event.target.checked;
+      if (state.useAi) requestAiReading(false);
+      renderReading();
+    });
+
+    init();
+  </script>
+</body>
+</html>
