@@ -1,103 +1,107 @@
-# Tarot Live Offline
+# 离线塔罗直播抽牌
 
-A fully offline tarot livestream mini app. It runs as a static HTML page with local PNG card assets and a local JSON reading library. No API key, cloud service, account login, or network connection is required after the files are on your machine.
+这是一个完全离线运行的塔罗直播小游戏。项目使用静态 HTML 页面、本地 PNG 卡牌资源和本地 JSON 解读库，不需要 API key、云服务、账号登录，也不需要外网连接。
 
-## Features
+## 功能
 
-- 78-card tarot deck with card back art.
-- Optional Chinese-labeled card images baked into PNG files.
-- One-card and three-card spreads.
-- Animated draw and reveal effects.
-- Offline detailed reading engine for common question types:
-  - love
-  - money
-  - career
-  - work
-  - health
-  - friends
-  - family
-  - study
-  - general guidance
-- OBS-friendly local URL workflow.
-- No runtime dependency on OpenAI, Codex, Ollama, or any external API.
+- 完整 78 张塔罗牌和牌背图。
+- 可切换使用已经烘焙中文牌名的卡牌 PNG。
+- 支持单张指引和三张牌阵。
+- 抽牌、发牌、翻牌动效。
+- 内置离线详细解读引擎，支持常见问题类型：
+  - 感情
+  - 金钱
+  - 事业
+  - 工作
+  - 健康
+  - 朋友
+  - 亲人家属
+  - 学习
+  - 综合指引
+- 适合 OBS 浏览器源使用的本地地址工作流。
+- 运行时不依赖 OpenAI、Codex、Ollama 或任何外部 API。
 
-## Quick Start
+## 快速开始
 
-From the project directory:
+进入项目目录后运行：
 
 ```bash
 python3 -m http.server 8766 --bind 127.0.0.1
 ```
 
-Then open:
+然后打开：
 
 ```text
 http://localhost:8766/app/index.html
 ```
 
-On macOS, you can also double-click:
+在 macOS 上，也可以直接双击：
 
 ```text
 启动塔罗.command
 ```
 
-Keep the terminal window open while using the app. Closing the window stops the local server.
+使用期间请保持终端窗口打开。关闭终端窗口后，本地服务会停止。
 
-## OBS Usage
+## OBS 使用方式
 
-Add a Browser Source in OBS and use:
+在 OBS 里添加“浏览器源”，地址填写：
 
 ```text
 http://localhost:8766/app/index.html
 ```
 
-The app is local. The `localhost` URL only works while the local static server is running.
+这个应用是本地应用。`localhost` 地址只有在本地静态服务运行时才可以访问。
 
-## Project Structure
+## 项目结构
 
 ```text
 app/
-  index.html                 Static tarot livestream app
+  index.html                 静态塔罗直播应用
 assets/tarot/cards/
-  final/                     Original no-text PNG card deck
-  named_zh/                  Chinese-labeled PNG card deck
-  samples/                   Sample card assets
+  final/                     原始无文字 PNG 卡牌
+  named_zh/                  已烘焙中文牌名的 PNG 卡牌
+  samples/                   示例卡牌资源
 data/
-  tarot_cards.json           Card metadata
-  tarot_reading_library.json Offline reading templates and rules
+  tarot_cards.json           卡牌元数据
+  tarot_reading_library.json 离线解读模板和规则
 docs/
-  tarot-art-direction.md     Art direction and prompt notes
+  tarot-art-direction.md     卡牌美术方向和提示词记录
 scripts/
-  generate_labeled_cards.py  Regenerate Chinese-labeled card images
+  generate_labeled_cards.py  重新生成中文牌名卡牌图
 ```
 
-## Regenerating Chinese-Labeled Cards
+## 重新生成中文牌名卡牌
 
-Install Pillow if needed:
+如果没有安装 Pillow，先安装：
 
 ```bash
 python3 -m pip install pillow
 ```
 
-Then run:
+然后运行：
 
 ```bash
 python3 scripts/generate_labeled_cards.py
 ```
 
-The script uses local system Chinese fonts when available and writes labeled PNG files into `assets/tarot/cards/named_zh/`.
+脚本会优先使用本机可用的中文字体，并把带中文牌名的 PNG 输出到：
 
-## Privacy
+```text
+assets/tarot/cards/named_zh/
+```
 
-This repository is designed to be safe to publish:
+## 隐私说明
 
-- no API keys
-- no account tokens
-- no backend service
-- no user database
-- no telemetry
-- no third-party network calls from the app
+这个仓库按公开发布的要求整理过：
 
-## License
+- 不包含 API key
+- 不包含账号 token
+- 不包含后端服务
+- 不包含用户数据库
+- 不包含遥测统计
+- 应用运行时不会请求第三方网络接口
 
-MIT License.
+## 开源协议
+
+MIT License。
